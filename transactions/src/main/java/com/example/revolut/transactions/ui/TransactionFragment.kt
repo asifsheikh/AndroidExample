@@ -57,7 +57,11 @@ class TransactionFragment : Fragment() {
 
     private fun setupListeners() {
         binding.editSearch.doAfterTextChanged { text ->
-            viewModel.onEvent(TransactionEvent.SearchQueryChanged(text?.toString().orEmpty()))
+            viewModel
+                .onEvent(
+                    TransactionEvent
+                        .SearchQueryChanged(text?.toString().orEmpty())
+                )
         }
 
         binding.btnRetry.setOnClickListener {

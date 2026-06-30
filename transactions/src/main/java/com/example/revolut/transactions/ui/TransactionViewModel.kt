@@ -40,7 +40,6 @@ class TransactionViewModel @Inject constructor(
 
     // Internal raw state machine state
     private val _state = MutableStateFlow(TransactionUiState())
-    val rawState: StateFlow<TransactionUiState> = _state.asStateFlow()
 
     // Event loop input channel
     private val events = Channel<TransactionEvent>(Channel.UNLIMITED)
@@ -52,7 +51,11 @@ class TransactionViewModel @Inject constructor(
     // Expose debounced and filtered state to the UI layer.
     // We combine the state's raw components to apply a 300ms debounce on the search filtering logic.
     val uiState: StateFlow<TransactionUiState> = combine(
-        _state.map { it.searchQuery }.distinctUntilChanged().debounce(300),
+        _state.map { it.searchQuery }
+            .distinctUntilChanged()
+            .debounce { query ->
+                if (query.isEmpty()) 0L else 300L // Emit initial/empty query immediately, debounce typing by 300ms
+            },
         _state.map { it.transactions }.distinctUntilChanged(),
         _state.map { it.isLoading }.distinctUntilChanged(),
         _state.map { it.errorMessage }.distinctUntilChanged()
